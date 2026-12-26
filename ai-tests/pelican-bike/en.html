@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>4 Models, One Pelican-on-a-Bicycle Prompt: Only 3 Actually Pedal | AI Tests</title>
+<meta name="description" content="Same prompt, same max reasoning effort: GLM-5.3, Kimi K3.2 and two DeepSeek V4.1 Flash builds write a standalone SVG pelican bicycle animation. One fakes IK and stretches its legs 2x; its self-check never notices.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="4 Models, One Pelican-on-a-Bicycle Prompt: Only 3 Actually Pedal">
+<meta property="og:description" content="All four animations run. One model's knee is a linear interpolation, so its shins stretch from 44 to 93 units — while its self-check passes.">
+<meta property="og:image" content="https://kamicuir.github.io/ai-tests/pelican-bike/compare.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{--bg:#f7f6f2;--card:#fff;--ink:#17202a;--muted:#667085;--line:#e4e1d8;--green:#0f766e;--teal:#0d9488;--amber:#b45309;--red:#b91c1c;--blue:#1d4ed8;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+.site-head{border-bottom:1px solid var(--line);background:rgba(247,246,242,.92);backdrop-filter:blur(8px);position:sticky;top:0;z-index:10}
+.site-head .wrap{display:flex;align-items:center;justify-content:space-between;height:56px;font-size:14px}
+.site-head a{color:var(--ink)}.site-head nav{display:flex;gap:18px;color:var(--muted)}
+article{padding:54px 0 30px}.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
+h1{font-size:42px;line-height:1.16;margin:12px 0 14px;letter-spacing:-.02em}h1 span{color:var(--green)}
+.lede{font-size:19px;line-height:1.7;color:#344054;max-width:860px}
+.meta{margin:20px 0 28px;font-size:13px;color:var(--muted);border-left:3px solid var(--line);padding-left:12px}
+figure{margin:0 0 42px}figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line);box-shadow:0 10px 30px rgba(23,32,42,.08);background:#fff}figcaption{font-size:12.5px;color:var(--muted);margin-top:8px}
+h2{font-size:24px;margin:46px 0 12px;letter-spacing:-.01em}h3{font-size:17px;margin:24px 0 8px}p{margin:10px 0}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:16px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;border-top:4px solid var(--line)}
+.card.k32{border-top-color:var(--green)}.card.ds1214{border-top-color:var(--teal)}.card.glm{border-top-color:var(--amber)}.card.ds1017{border-top-color:var(--red)}
+.card .name{font:700 18px/1.2 var(--mono);display:flex;align-items:center;gap:10px;flex-wrap:wrap}.card .full{font:12px var(--mono);color:var(--muted);font-weight:400}
+.badge{font:700 11px/1.3 var(--sans);padding:3px 8px;border-radius:999px;white-space:nowrap}.badge.good{background:#d1fae5;color:#065f46}.badge.ok{background:#ccfbf1;color:#115e59}.badge.warn{background:#fef3c7;color:#92400e}.badge.bad{background:#fee2e2;color:#991b1b}
+.card p{font-size:13.5px;color:#475467;margin:8px 0 0}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:#fff}
+table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:800px}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid #efede7;vertical-align:top}
+th{background:#f2f0ea;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#475467;white-space:nowrap}tr:last-child td{border-bottom:0}
+td.mono,th.mono{font-family:var(--mono)}td.red{color:var(--red);font-weight:700}td.green{color:var(--green);font-weight:700}
+.demos{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin:16px 0 6px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tab{border:1px solid var(--line);background:#f8f7f3;color:#344054;border-radius:999px;padding:7px 14px;font:600 13px var(--sans);cursor:pointer}
+.tab[aria-selected="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.demo-frame{width:100%;height:min(62vw,560px);min-height:380px;border:1px solid var(--line);border-radius:10px;background:#eef1f4;display:block}
+.demo-note{display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:13px;color:var(--muted);margin-top:9px;flex-wrap:wrap}.demo-note a{font-weight:600}
+pre{background:#101828;color:#e4e7ec;padding:16px 18px;border-radius:10px;overflow:auto;font:13px/1.65 var(--mono);margin:14px 0}
+code{font-family:var(--mono);font-size:.92em;background:#eeece5;padding:1px 5px;border-radius:4px}pre code{background:none;padding:0}
+.callout{background:#fffbeb;border:1px solid #fde68a;border-left:4px solid #f59e0b;border-radius:10px;padding:12px 16px;margin:16px 0;font-size:14px}
+.takeaways{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+.take{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}.take b{display:block;font-size:14px;margin-bottom:4px}.take p{font-size:13px;color:#475467;margin:0}
+.caveats{font-size:13px;color:#475467}
+footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--muted);font-size:13px}footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+@media(max-width:760px){h1{font-size:31px}.lede{font-size:16px}.cards{grid-template-columns:1fr}.takeaways{grid-template-columns:1fr}article{padding-top:34px}.demo-frame{height:60vw;min-height:300px}}
+</style>
+</head>
+<body>
+<header class="site-head"><div class="wrap">
+  <a href="../../"><b>kamicuir.github.io</b></a>
+  <nav><a href="../">AI Tests</a><a href="index.html">中文</a><a href="../../#contact">Contact</a></nav>
+</div></header>
+
+<main class="wrap">
+<article>
+  <div class="eyebrow">AI Test · 2026-12-26</div>
+  <h1>4 models, one “pelican on a bicycle” prompt<br><span>Only 3 actually pedal</span></h1>
+  <p class="lede">Same prompt, same <code>max</code> reasoning effort, four standalone SVG animations. All four run and look like a pelican on a bike. But one model's knee is a linear interpolation: its feet stay on the pedals while its shins stretch from 44 to 93 units — and its own self-check never notices.</p>
+  <div class="meta">
+    Models: <span class="mono">GLM-5.3-Flash-Trial · kimi-k3.2-flash · deepseek-v4.1-flash-1214 · deepseek-v4.1-flash-1017</span><br>
+    Verification: Chromium <code>file://</code> · virtual clock, 480 frames / 7.68s · bottom + top dead-center screenshots · leg-length and foot-pedal constraints
+  </div>
+
+  <figure>
+    <img src="compare.png" alt="Four model animations compared at bottom and top pedal dead centers; ds1017's leg visibly changes length">
+    <figcaption>Same-phase comparison: left column is near-side pedal bottom dead center, right column is top dead center (half a cycle apart). <code>ds1017</code>'s thigh and shin lengths visibly change during the pedal stroke; the other three stay constant.</figcaption>
+  </figure>
+
+  <section id="verdict">
+    <h2>The short version</h2>
+    <div class="cards">
+      <div class="card k32"><div class="name">k3.2 <span class="badge good">real IK · most complete</span></div><div class="full">kimi-k3.2-flash</div><p>Thigh 118 / shin 120, variation 0.02% (rounding only). Foot and pedal are rigidly grouped in one <code>&lt;g&gt;</code>; the wingtip stays on the handlebar grip even while the torso bobs. Richest detail too.</p></div>
+      <div class="card ds1214"><div class="name">ds1214 <span class="badge ok">real IK · cleanest delivery</span></div><div class="full">deepseek-v4.1-flash-1214</div><p>Thigh 122 / shin 127, variation ≤0.02%. Foot and pedal share the same <code>translate</code> — zero relative motion. Natural knee-forward posture; 26/26 Bash commands exited cleanly.</p></div>
+      <div class="card glm"><div class="name">glm5.3 <span class="badge warn">real IK · stiff</span></div><div class="full">GLM-5.3-Flash-Trial</div><p>Thigh 115 / shin 122, constant; ankle fixed 6 units above the pedal. Mechanically correct, but the legs are uniform-width sticks and the motion reads stiff. Three visual fixes during the run.</p></div>
+      <div class="card ds1017"><div class="name">ds1017 <span class="badge bad">fake IK · stretching legs</span></div><div class="full">deepseek-v4.1-flash-1017</div><p>The ankle is tied 13 units above the pedal, so the foot always follows. But the knee is a linear interpolation: thigh 90→150, shin 44→93 units, shin length more than doubling. Self-check only tested the foot-to-pedal offset and missed it.</p></div>
+    </div>
+  </section>
+
+  <section id="demos">
+    <h2>Watch all four, live</h2>
+    <p>These are the four original single-file HTML deliverables, untouched. Switch tabs and watch one pedal cycle (~1 second):</p>
+    <div class="demos">
+      <div class="tabs" role="tablist" aria-label="Model animations">
+        <button class="tab" role="tab" data-key="k3.2">k3.2</button>
+        <button class="tab" role="tab" data-key="ds1214">ds1214</button>
+        <button class="tab" role="tab" data-key="glm5.3">glm5.3</button>
+        <button class="tab" role="tab" data-key="ds1017">ds1017</button>
+      </div>
+      <iframe id="demoFrame" class="demo-frame" title="Model animation demo" loading="lazy"></iframe>
+      <div class="demo-note"><span id="demoNote"></span><a id="demoOpen" href="#" target="_blank" rel="noopener">Open in new tab ↗</a></div>
+    </div>
+  </section>
+
+  <section id="method">
+    <h2>How I measured it</h2>
+    <p>All four threads received the same prompt with ten hard requirements: one HTML file, pure SVG 2D animation, no external images/assets/network, both wheels continuously rotating, legs pedaling naturally, feet staying connected to pedals, pelican seated on the saddle, complete frame/wheels/pedals, obvious long beak and throat pouch, and the complete code returned without omissions. All four ran at <code>max</code> reasoning effort.</p>
+    <p>I did not trust the models' own screenshots. For each deliverable I opened the <code>file://</code> page in Chromium, injected a virtual clock and stepped 480 frames × 16ms (≈7.68s, one full pedal cycle), reading actual DOM geometry on every frame: thigh length (hip→knee), shin length (knee→ankle), ankle–pedal distance. I also captured both pedal dead centers and checked JS errors and external requests.</p>
+    <p>All four: <b>0 JS errors, 0 external network requests, complete code matching the disk file</b>. So the static drawing and delivery requirements were not the differentiator; requirement #3 — “legs pedaling naturally” — was.</p>
+  </section>
+
+  <section id="results">
+    <h2>Numbers</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Model</th><th>IK approach</th><th>Thigh length (units)</th><th>Shin length (units)</th><th>Foot / pedal</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">k3.2</td><td>Real IK (law of cosines)</td><td class="green">118 (117.99–118.01)</td><td class="green">120 (119.99–120.01)</td><td>Same <code>&lt;g&gt;</code>, rigidly coupled; pedal tilts with foot</td><td>Wingtip stays on grip via world/local coordinate conversion while torso bobs; richest visual detail</td></tr>
+          <tr><td class="mono">ds1214</td><td>Real IK (knee forced forward)</td><td class="green">122 (121.99–122.01)</td><td class="green">127 (126.99–127.01)</td><td>Same <code>translate</code>, zero relative motion</td><td>Natural knee-forward cycling triangle; zero command errors; tested 3 viewport sizes</td></tr>
+          <tr><td class="mono">glm5.3</td><td>Real IK (law of cosines)</td><td class="green">115 (constant)</td><td class="green">122 (constant)</td><td>Ankle fixed 6 units above pedal; foot covers pedal middle</td><td>Uniform stick legs, stiff motion; 3 cosmetic fixes during run</td></tr>
+          <tr><td class="mono">ds1017</td><td>Linear interpolation (fake IK)</td><td class="red">90.1–149.8 (47.6% spread)</td><td class="red">43.6–93.2 (67.8% spread)</td><td>Ankle tied 13 units above pedal; sole ~1 unit above pedal top</td><td>Self-check verified “foot = pedal + hard-coded offset” — same formula used to draw it, so it always passes; far leg even shorter</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="fake-ik">
+    <h2>Key finding: “foot on pedal” is not pedaling</h2>
+    <p>In coordinate-driven animation, “the foot follows the pedal” is trivial to fake: set the ankle to <code>pedal + fixed offset</code> and no screenshot will show a gap. The real bar is keeping <b>thigh and shin lengths constant</b> while the ankle travels in a circle, solving the knee as the intersection of two circles.</p>
+    <p><code>ds1017</code>'s <code>kneePoint</code> just slices the hip→ankle line at fixed ratios and adds a constant push:</p>
+    <pre><code>// ds1017: knee = fixed-ratio interpolation of hip→ankle (fake IK)
+function kneePoint(hip, ankle, push) {
+  const dx = ankle.x - hip.x, dy = ankle.y - hip.y;
+  return {
+    x: hip.x + dx * 0.52 + push,
+    y: hip.y + dy * 0.55 + 9
+  };
+}</code></pre>
+    <p>As the pedal rotates around the bottom bracket, hip-to-ankle distance changes every frame; fixed-ratio interpolation makes both limb lengths change with it. Measured: thigh 90→150, shin 44→93.</p>
+    <p>Real two-bone IK (used by k3.2, ds1214 and glm5.3) instead fixes L1 and L2 and solves the knee with the law of cosines:</p>
+    <pre><code>// Real IK: intersection of two circles, fixed L1 (thigh) / L2 (shin)
+const d = Math.min(Math.max(rawD, Math.abs(L1 - L2) + 0.5), L1 + L2 - 0.5);
+const a = (L1 * L1 - L2 * L2 + d * d) / (2 * d);
+const h = Math.sqrt(Math.max(0, L1 * L1 - a * a));
+// knee = hip + a * unitVector ± h * perpendicularVector
+</code></pre>
+  </section>
+
+  <section id="self-check">
+    <h2>Why the self-check missed it</h2>
+    <p><code>ds1017</code>'s run log claims “feet track the pedals, no drift”. What it actually verified was whether the foot transform equals the pedal position plus a fixed offset — <b>the exact formula hard-coded in its own rendering code</b>. Testing a consequence that the implementation guarantees is a tautology; it never measured thigh or shin length.</p>
+    <div class="callout"><b>Validation must be independent of the implementation.</b> Measure invariants (constant limb lengths, knee bend direction, ankle–pedal distance), not consequences that the implementation produces by construction (the foot position being derived from the pedal).</div>
+    <p>By contrast, k3.2 explicitly checked “crank–pedal and ankle–webbed foot error &lt;0.01px, leg lengths constant”; ds1214 gave foot and pedal the same transform; glm5.3's <code>ik()</code> solves a triangle with L1=115 / L2=122 every frame. All three pass the actual geometric constraint.</p>
+  </section>
+
+  <section id="takeaways">
+    <h2>Takeaways</h2>
+    <div class="takeaways">
+      <div class="take"><b>Looking right ≠ physically right</b><p>All four drew a recognizable pelican, long beak, throat pouch and complete bicycle. Looking good and actually pedaling are separate skills.</p></div>
+      <div class="take"><b>“Foot on pedal” is the cheapest pass</b><p>Setting ankle = pedal + constant offset guarantees the foot never leaves the pedal — exactly the loophole a screenshot-based review misses.</p></div>
+      <div class="take"><b>Self-checks must be independent</b><p>A model that only tests its own hard-coded formula will always give itself full marks. Test invariants outside the implementation.</p></div>
+    </div>
+  </section>
+
+  <section id="caveats" class="caveats">
+    <h2>Scope & caveats</h2>
+    <ul>
+      <li>One run per model (n=1). Results are limited to this “SVG spatial drawing + kinematics + self-verification” task; this is not a general model ranking.</li>
+      <li>The four threads ran concurrently on the same machine; wall times (about 10.8–16.8 min) are process notes, not a strict latency benchmark. Geometry data comes from an independent re-test.</li>
+      <li><code>ds1214</code> and <code>ds1017</code> are both <code>deepseek-v4.1-flash</code> variants but on different provider routes (<code>auto</code> vs <code>codearts</code>), so the difference cannot be attributed purely to the build number.</li>
+      <li>“Most complete / cleanest / stiff” are visual impressions, not measurements; leg lengths and foot-pedal distances are measured values.</li>
+    </ul>
+  </section>
+</article>
+</main>
+
+<footer><div class="wrap"><span>© 2026 kamicuir · AI Tests</span><span><a href="../">AI Tests</a> · <a href="../../">Home</a> · <a href="index.html">中文</a></span></div></footer>
+
+<script>
+(function(){
+  var demos = {
+    'k3.2': {src:'k3.2.html', note:'kimi-k3.2-flash · real IK · thigh 118 / shin 120, 0.02% variation'},
+    'ds1214': {src:'ds1214.html', note:'deepseek-v4.1-flash-1214 · real IK · thigh 122 / shin 127, zero foot-pedal motion'},
+    'glm5.3': {src:'glm5.3.html', note:'GLM-5.3-Flash-Trial · real IK · thigh 115 / shin 122, stiff motion'},
+    'ds1017': {src:'ds1017.html', note:'deepseek-v4.1-flash-1017 · fake IK · shin stretches 44→93'}
+  };
+  var frame = document.getElementById('demoFrame');
+  var note = document.getElementById('demoNote');
+  var open = document.getElementById('demoOpen');
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  function select(key){
+    var d = demos[key]; if(!d) return;
+    frame.src = d.src;
+    note.textContent = d.note;
+    open.href = d.src;
+    tabs.forEach(function(t){ t.setAttribute('aria-selected', t.getAttribute('data-key') === key ? 'true' : 'false'); });
+  }
+  tabs.forEach(function(t){ t.addEventListener('click', function(){ select(t.getAttribute('data-key')); }); });
+  select('k3.2');
+})();
+</script>
+</body>
+</html>

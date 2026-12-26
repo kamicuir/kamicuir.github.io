@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Tests — Same Prompt, Different Models</title>
+<meta name="description" content="Small, hands-on AI capability tests. Same prompt and budget, different models, measured against the actual output.">
+<style>
+body{max-width:760px;margin:0 auto;padding:32px 18px;font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#222;background:#fff}
+h1{font-size:26px;margin:0 0 6px}
+.sub{color:#777;margin:0 0 28px;font-size:15px}
+h2{font-size:17px;margin:30px 0 8px;padding-bottom:6px;border-bottom:1px solid #eee}
+a{color:#06c}
+.card{border:1px solid #e8e5dc;border-radius:10px;padding:18px 20px;background:#faf9f6;margin:14px 0}
+.card h3{margin:0 0 4px;font-size:19px}
+.card h3 a{color:#17202a;text-decoration:none}
+.card h3 a:hover{text-decoration:underline}
+.card .meta{font-size:12.5px;color:#888;margin-bottom:8px}
+.card p{margin:0;color:#475467;font-size:14px}
+.badge{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;background:#d1fae5;color:#065f46;margin-left:8px;vertical-align:middle}
+.back{font-size:14px;margin-bottom:20px;display:block}
+</style>
+</head>
+<body>
+<a class="back" href="../">← kamicuir.github.io</a>
+<h1>AI Tests</h1>
+<p class="sub">Same prompt, same budget, different models — measured against the actual output, not the model's own summary.</p>
+
+<h2>Tests</h2>
+<div class="card">
+  <h3><a href="pelican-bike/">Pelican on a Bicycle — 4 models <span class="badge">Kinematics</span></a></h3>
+  <div class="meta">2026-12-26 · GLM-5.3 · Kimi K3.2 · DeepSeek V4.1 Flash 1214 / 1017 · max reasoning</div>
+  <p>Four models, one SVG animation prompt. All four drew a recognizable pelican; only three actually pedaled. One fakes IK and stretches its shins from 44 to 93 units — and its self-check still passes. <a href="pelican-bike/">Read the full test →</a></p>
+</div>
+
+<h2>Method</h2>
+<p style="font-size:14px;color:#475467">Every test uses a fixed prompt, identical reasoning effort and a clean environment. The output is inspected directly: source code, DOM geometry over a full animation cycle, console errors and external requests. Model claims are never accepted at face value.</p>
+</body>
+</html>

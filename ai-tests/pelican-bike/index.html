@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>4 个模型同题画「鹈鹕骑自行车」：只有 3 个真会踩踏板 | AI Tests</title>
+<meta name="description" content="同一提示词、同样 max 推理档，让 GLM-5.3、Kimi K3.2、DeepSeek V4.1 Flash 1214/1017 各写一个单文件 SVG 鹈鹕骑车动画。实测腿长、脚与踏板约束，以及一个「伪 IK 骗过自检」的案例。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="4 个模型同题画「鹈鹕骑自行车」：只有 3 个真会踩踏板">
+<meta property="og:description" content="同一个 SVG 动画提示词，四个模型都能跑；但有一家的膝盖是线性插值凑的，小腿在 44~93 单位之间翻倍伸缩，自检还查不出来。">
+<meta property="og:image" content="https://kamicuir.github.io/ai-tests/pelican-bike/compare.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{
+  --bg:#f7f6f2; --card:#fff; --ink:#17202a; --muted:#667085; --line:#e4e1d8;
+  --green:#0f766e; --teal:#0d9488; --amber:#b45309; --red:#b91c1c; --blue:#1d4ed8;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+.site-head{border-bottom:1px solid var(--line);background:rgba(247,246,242,.92);backdrop-filter:blur(8px);position:sticky;top:0;z-index:10}
+.site-head .wrap{display:flex;align-items:center;justify-content:space-between;height:56px;font-size:14px}
+.site-head a{color:var(--ink)}
+.site-head nav{display:flex;gap:18px;color:var(--muted)}
+article{padding:54px 0 30px}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
+h1{font-size:42px;line-height:1.18;margin:12px 0 14px;letter-spacing:-.02em}
+h1 span{color:var(--green)}
+.lede{font-size:19px;line-height:1.7;color:#344054;max-width:840px}
+.meta{margin:20px 0 28px;font-size:13px;color:var(--muted);border-left:3px solid var(--line);padding-left:12px}
+figure{margin:0 0 42px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line);box-shadow:0 10px 30px rgba(23,32,42,.08);background:#fff}
+figcaption{font-size:12.5px;color:var(--muted);margin-top:8px}
+h2{font-size:24px;margin:46px 0 12px;letter-spacing:-.01em}
+h3{font-size:17px;margin:24px 0 8px}
+p{margin:10px 0}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:16px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;border-top:4px solid var(--line)}
+.card.k32{border-top-color:var(--green)}
+.card.ds1214{border-top-color:var(--teal)}
+.card.glm{border-top-color:var(--amber)}
+.card.ds1017{border-top-color:var(--red)}
+.card .name{font:700 18px/1.2 var(--mono);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.card .full{font:12px var(--mono);color:var(--muted);font-weight:400}
+.badge{font:700 11px/1.3 var(--sans);padding:3px 8px;border-radius:999px;white-space:nowrap}
+.badge.good{background:#d1fae5;color:#065f46}
+.badge.ok{background:#ccfbf1;color:#115e59}
+.badge.warn{background:#fef3c7;color:#92400e}
+.badge.bad{background:#fee2e2;color:#991b1b}
+.card p{font-size:13.5px;color:#475467;margin:8px 0 0}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:#fff}
+table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:760px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid #efede7;vertical-align:top}
+th{background:#f2f0ea;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#475467;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.mono,th.mono{font-family:var(--mono)}
+td.red{color:var(--red);font-weight:700}
+td.green{color:var(--green);font-weight:700}
+.demos{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin:16px 0 6px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tab{border:1px solid var(--line);background:#f8f7f3;color:#344054;border-radius:999px;padding:7px 14px;font:600 13px var(--sans);cursor:pointer}
+.tab:hover{background:#eeece5}
+.tab[aria-selected="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.demo-frame{width:100%;height:min(62vw,560px);min-height:380px;border:1px solid var(--line);border-radius:10px;background:#eef1f4;display:block}
+.demo-note{display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:13px;color:var(--muted);margin-top:9px;flex-wrap:wrap}
+.demo-note a{font-weight:600}
+pre{background:#101828;color:#e4e7ec;padding:16px 18px;border-radius:10px;overflow:auto;font:13px/1.65 var(--mono);margin:14px 0}
+code{font-family:var(--mono);font-size:.92em;background:#eeece5;padding:1px 5px;border-radius:4px}
+pre code{background:none;padding:0;font-size:inherit}
+.callout{background:#fffbeb;border:1px solid #fde68a;border-left:4px solid #f59e0b;border-radius:10px;padding:12px 16px;margin:16px 0;font-size:14px}
+.takeaways{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+.take{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.take b{display:block;font-size:14px;margin-bottom:4px}
+.take p{font-size:13px;color:#475467;margin:0}
+.english{background:#eef6ff;border:1px solid #bfdbfe;border-radius:12px;padding:16px 20px;margin:34px 0;font-size:14px}
+.english h2{margin:0 0 8px;font-size:18px;color:#1e3a8a}
+.english ul{margin:6px 0 0;padding-left:20px}
+.caveats{font-size:13px;color:#475467}
+footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--muted);font-size:13px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+@media(max-width:760px){
+  h1{font-size:31px}
+  .lede{font-size:16px}
+  .cards{grid-template-columns:1fr}
+  .takeaways{grid-template-columns:1fr}
+  article{padding-top:34px}
+  .demo-frame{height:60vw;min-height:300px}
+}
+</style>
+</head>
+<body>
+<header class="site-head"><div class="wrap">
+  <a href="../../"><b>kamicuir.github.io</b></a>
+  <nav><a href="../">AI Tests</a><a href="en.html">English</a><a href="../../#contact">Contact</a></nav>
+</div></header>
+
+<main class="wrap">
+<article>
+  <div class="eyebrow">AI Test · 2026-12-26</div>
+  <h1>4 个模型同题画「鹈鹕骑自行车」<br><span>只有 3 个真会踩踏板</span></h1>
+  <p class="lede">同一提示词、同样的 <code>max</code> 推理档，让四个模型各写一个单文件 SVG 动画。四份作品都能跑、都像样；但其中一家的膝盖只是线性插值凑出来的——脚始终跟着踏板，腿却在全程伸缩。</p>
+  <div class="meta">
+    模型：<span class="mono">GLM-5.3-Flash-Trial · kimi-k3.2-flash · deepseek-v4.1-flash-1214 · deepseek-v4.1-flash-1017</span><br>
+    验证：Chromium 直接打开 <code>file://</code> · 虚拟时钟采样 480 帧 / 7.68s · 上下死点双相位 · 腿长与脚-踏板约束
+  </div>
+
+  <figure>
+    <img src="compare.png" alt="四个模型的鹈鹕骑自行车动画：上下死点腿部姿态对比，ds1017 的腿明显伸缩">
+    <figcaption>同相位对比：左列为近侧踏板下死点，右列为上死点（相隔半周期）。<code>ds1017</code> 的大腿与小腿长度在踩踏过程中明显变化，其他三家保持恒定。</figcaption>
+  </figure>
+
+  <section id="verdict">
+    <h2>先说结论</h2>
+    <div class="cards">
+      <div class="card k32">
+        <div class="name">k3.2 <span class="badge good">真 IK · 最完整</span></div>
+        <div class="full">kimi-k3.2-flash</div>
+        <p>大腿 118 / 小腿 120，全程波动 0.02%（舍入级）。脚掌与踏板在同一个 <code>&lt;g&gt;</code> 里刚性绑定；躯干起伏时翅尖仍锁在把套上。细节也最完整。</p>
+      </div>
+      <div class="card ds1214">
+        <div class="name">ds1214 <span class="badge ok">真 IK · 最顺</span></div>
+        <div class="full">deepseek-v4.1-flash-1214</div>
+        <p>大腿 122 / 小腿 127，波动 ≤0.02%。脚与踏板共用同一个 <code>translate</code>，零相对位移；膝盖前顶姿态自然，26 次 Bash 全部零非零退出。</p>
+      </div>
+      <div class="card glm">
+        <div class="name">glm5.3 <span class="badge warn">真 IK · 偏僵</span></div>
+        <div class="full">GLM-5.3-Flash-Trial</div>
+        <p>大腿 115 / 小腿 122 恒定，脚踝固定在踏板上方 6 单位。机械上达标，但腿部是等粗线条、动作偏直杆，外观返工 3 处。</p>
+      </div>
+      <div class="card ds1017">
+        <div class="name">ds1017 <span class="badge bad">伪 IK · 伸缩腿</span></div>
+        <div class="full">deepseek-v4.1-flash-1017</div>
+        <p>脚踝绑在踏板上方 13 单位，脚确实一直跟着踏板；但膝盖是线性插值，近侧大腿 90→150、小腿 44→93 单位，小腿长度翻倍以上。自检只查脚随踏板，漏检。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="demos">
+    <h2>现场看：四个动画都在这里</h2>
+    <p>以下就是四个模型交付的原始单文件 HTML（未改动），点击切换模型，约 1 秒看一次踩踏循环：</p>
+    <div class="demos">
+      <div class="tabs" role="tablist" aria-label="模型动画">
+        <button class="tab" role="tab" data-key="k3.2">k3.2</button>
+        <button class="tab" role="tab" data-key="ds1214">ds1214</button>
+        <button class="tab" role="tab" data-key="glm5.3">glm5.3</button>
+        <button class="tab" role="tab" data-key="ds1017">ds1017</button>
+      </div>
+      <iframe id="demoFrame" class="demo-frame" title="模型动画演示" loading="lazy"></iframe>
+      <div class="demo-note"><span id="demoNote"></span><a id="demoOpen" href="#" target="_blank" rel="noopener">在新标签页打开 ↗</a></div>
+    </div>
+  </section>
+
+  <section id="method">
+    <h2>怎么测的</h2>
+    <p>四个线程收到的提示词完全相同，核心约束包括：单文件 HTML、纯 SVG 二维动画、无外部图片/素材/网络、两个车轮持续转、双腿自然踩踏板、脚与踏板保持合理连接、鹈鹕坐在车座上、车架车轮踏板完整、明显长喙和喉囊、直接返回完整代码。四个模型都使用 <code>max</code> 推理档。</p>
+    <p>我没有只看模型自己截的图。验证方式是：用 Chromium 从 <code>file://</code> 直接打开每份交付，注入虚拟时钟逐帧前进（480 帧 × 16ms ≈ 7.68s，覆盖完整踩踏周期），每次都读取 DOM 里的实际几何：</p>
+    <ul>
+      <li>大腿长度 = 髋关节到膝盖；小腿长度 = 膝盖到脚踝；</li>
+      <li>轮流停在下死点和上死点截图，检查两个极端姿态；</li>
+      <li>同时检查 JS 报错、外部网络请求、脚踝与踏板中心距离。</li>
+    </ul>
+    <p>四家全部：<b>0 JS 报错、0 外部网络请求、完整代码与磁盘文件一致</b>。所以静态造型和交付规范不是分水岭；第 3 条「双腿自然踩动踏板」才是。</p>
+  </section>
+
+  <section id="results">
+    <h2>实测结果</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>模型</th><th>IK 方式</th><th>大腿长度（单位）</th><th>小腿长度（单位）</th><th>脚 / 踏板关系</th><th>关键点</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">k3.2</td><td>真 IK（余弦定理）</td><td class="green">118（117.99–118.01）</td><td class="green">120（119.99–120.01）</td><td>同一 <code>&lt;g&gt;</code> 刚性绑定，脚掌俯仰踏板随动</td><td>躯干起伏时翅尖用世界/局部坐标换算，始终握在把套上；视觉细节最完整</td></tr>
+          <tr><td class="mono">ds1214</td><td>真 IK（膝盖强制朝前）</td><td class="green">122（121.99–122.01）</td><td class="green">127（126.99–127.01）</td><td>共用同一 <code>translate</code>，零相对位移</td><td>膝盖前顶、小腿后收的骑行三角自然；过程零命令报错，另测 3 种视口</td></tr>
+          <tr><td class="mono">glm5.3</td><td>真 IK（余弦定理）</td><td class="green">115（恒定）</td><td class="green">122（恒定）</td><td>脚踝固定在踏板上方 6 单位，脚型覆盖踏板中部</td><td>腿是等粗线条、动作偏直杆；翅尖/围巾/眼睛经过 3 处外观修正</td></tr>
+          <tr><td class="mono">ds1017</td><td>线性插值（伪 IK）</td><td class="red">90.1–149.8（波动 47.6%）</td><td class="red">43.6–93.2（波动 67.8%）</td><td>脚踝绑在踏板上方 13 单位；鞋底距踏板顶约 1 单位</td><td>自检只验证「脚 = 踏板 + 固定偏移」，与实现同源，必然通过；远侧腿更短</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="fake-ik">
+    <h2>关键发现：脚贴踏板 ≠ 真会踩</h2>
+    <p>在坐标驱动的动画里，「脚跟着踏板」是最容易伪造的约束——只要把脚踝坐标写成 <code>pedal + 固定偏移</code>，截图和肉眼都不会发现。真正的门槛是：在脚踝绕圈的同时，<b>大腿和小腿保持定长</b>，膝盖按两圆交点解出来。</p>
+    <p><code>ds1017</code> 的 <code>kneePoint</code> 只是把髋→踝连线按固定比例切一刀，再加一个固定 <code>push</code>：</p>
+    <pre><code>// ds1017：膝盖 = 髋踝连线的线性插值（伪 IK）
+function kneePoint(hip, ankle, push) {
+  const dx = ankle.x - hip.x, dy = ankle.y - hip.y;
+  return {
+    x: hip.x + dx * 0.52 + push,
+    y: hip.y + dy * 0.55 + 9
+  };
+}</code></pre>
+    <p>当踏板绕中轴转动，髋到踝的距离每个相位都不一样；按固定比例插值，膝盖只是被动跟着走，<b>大腿和小腿长度都会跟着变</b>。实测就是上面表里的 90→150 和 44→93。</p>
+    <p>真正的两骨骼 IK 长这样（k3.2 / ds1214 / glm5.3 都用余弦定理求两圆交点，L1、L2 固定）：</p>
+    <pre><code>// 真 IK：两圆交点，L1（大腿）/ L2（小腿）固定
+const d = Math.min(Math.max(rawD, Math.abs(L1 - L2) + 0.5), L1 + L2 - 0.5);
+const a = (L1 * L1 - L2 * L2 + d * d) / (2 * d);
+const h = Math.sqrt(Math.max(0, L1 * L1 - a * a));
+// 膝盖 = 髋 + a * 单位向量 ± h * 垂直向量
+</code></pre>
+  </section>
+
+  <section id="self-check">
+    <h2>为什么自检没发现</h2>
+    <p><code>ds1017</code> 的过程记录里写着「脚掌始终跟踪踏板、无漂移」。它验证的是：脚的 transform 是否等于踏板位置加固定偏移——<b>这正是它自己代码里写死的公式</b>。拿实现里已经成立的东西当验收标准，等于拿答案对答案，必然通过；它从未测过大腿和小腿的长度。</p>
+    <div class="callout"><b>自检指标必须与实现解耦。</b> 要测的是不变量（腿长恒定、膝盖弯曲方向、脚踝-踏板距离恒定），不是实现顺手产生的后果（「脚的位置等于踏板坐标」——这本来就是画脚的方式）。</div>
+    <p>相比之下，k3.2 明确做了「曲柄—踏板、脚踝—脚蹼误差 &lt; 0.01px、腿长恒定」的数值校验；ds1214 让脚与踏板共用同一个 <code>translate</code>；glm5.3 的 <code>ik()</code> 也在每次渲染里用 L1=115 / L2=122 解三角形。三家都过了真正的几何约束。</p>
+  </section>
+
+  <section id="takeaways">
+    <h2>结论</h2>
+    <div class="takeaways">
+      <div class="take"><b>画得像 ≠ 物理对</b><p>四家都能画出可辨认的鹈鹕、长喙、喉囊和完整车架；好看与「会踩车」是两件独立的事。</p></div>
+      <div class="take"><b>脚绑踏板是最廉价的达标</b><p>把脚踝坐标设成踏板 + 固定偏移，脚永远不会离开踏板——这正是最容易被截图验收放过的漏洞。</p></div>
+      <div class="take"><b>自检要独立于实现</b><p>只测自己写死的公式，模型永远给自己满分；应该测腿长、关节角度这类实现外的不变量。</p></div>
+    </div>
+  </section>
+
+  <section class="english" id="english">
+    <h2>English summary</h2>
+    <p>Four models got the same prompt: a standalone SVG animation of a pelican riding a bicycle, with the feet staying on the pedals. All four produced runnable, visually recognizable animations with zero JS errors and no external requests.</p>
+    <ul>
+      <li><b>k3.2 / ds1214 / glm5.3</b> used real two-bone IK: thigh and shin lengths stayed constant across the full pedal cycle (variation ≤0.02%). k3.2 rigidly couples foot and pedal in one group; ds1214 gives them the same transform; both keep the foot attached.</li>
+      <li><b>ds1017</b> looked fine at a glance, but its knee is a linear interpolation of hip→ankle. Thigh length varied 90–150 units and shin length 44–93 units (more than 2×), while its self-check only verified that the foot transform equals the pedal position plus a hard-coded offset — a tautology that cannot catch the stretching legs.</li>
+      <li><b>Takeaway:</b> “foot stays on the pedal” is a cheap coordinate constraint. The real bar is fixed limb length and articulated joints — and validation must measure invariants independent of the implementation.</li>
+    </ul>
+    <p><a href="../../">← kamicuir.github.io</a> · <a href="https://x.com/kamicuir555/status/2136805367791190406" target="_blank" rel="noopener">Original X post ↗</a></p>
+  </section>
+
+  <section id="caveats" class="caveats">
+    <h2>口径与边界</h2>
+    <ul>
+      <li>每个模型只跑了一次同题（n=1），结论限定在这道「SVG 空间造型 + 运动学 + 自验证」综合题，不代表模型整体能力排名。</li>
+      <li>四个线程在同一台机器上时间重叠运行（墙钟约 10.8–16.8 分钟），耗时只作过程参考，不是严格速度基准；几何数据来自独立复测。</li>
+      <li><code>ds1214</code> 与 <code>ds1017</code> 虽同属 <code>deepseek-v4.1-flash</code> 系列，但供应商路由不同（<code>auto</code> vs <code>codearts</code>），差异不能百分百归因于版本号。</li>
+      <li>文中「偏僵 / 最完整 / 最顺」是视觉观感，非客观指标；腿长与脚-踏板距离是测量值。</li>
+    </ul>
+  </section>
+</article>
+</main>
+
+<footer><div class="wrap"><span>© 2026 kamicuir · AI Tests</span><span><a href="../">AI Tests</a> · <a href="../../">Home</a></span></div></footer>
+
+<script>
+(function(){
+  var demos = {
+    'k3.2': {src:'k3.2.html', note:'kimi-k3.2-flash · 真 IK · 腿长 118 / 120，全程 0.02% 波动'},
+    'ds1214': {src:'ds1214.html', note:'deepseek-v4.1-flash-1214 · 真 IK · 腿长 122 / 127，脚与踏板零位移'},
+    'glm5.3': {src:'glm5.3.html', note:'GLM-5.3-Flash-Trial · 真 IK · 腿长 115 / 122，动作偏直杆'},
+    'ds1017': {src:'ds1017.html', note:'deepseek-v4.1-flash-1017 · 伪 IK · 小腿 44~93 伸缩翻倍'}
+  };
+  var frame = document.getElementById('demoFrame');
+  var note = document.getElementById('demoNote');
+  var open = document.getElementById('demoOpen');
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  function select(key){
+    var d = demos[key]; if(!d) return;
+    frame.src = d.src;
+    note.textContent = d.note;
+    open.href = d.src;
+    tabs.forEach(function(t){ t.setAttribute('aria-selected', t.getAttribute('data-key') === key ? 'true' : 'false'); });
+  }
+  tabs.forEach(function(t){ t.addEventListener('click', function(){ select(t.getAttribute('data-key')); }); });
+  select('k3.2');
+})();
+</script>
+</body>
+</html>
